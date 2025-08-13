@@ -67,7 +67,7 @@ class WavetableSynthesizerViewModel: ViewModel() {
                 return rangePosition
             }
 
-            return (ln(rangePosition) - ln(MINIMUM_VALUE) / (-ln(MINIMUM_VALUE)))
+            return (ln(rangePosition) - ln(MINIMUM_VALUE)) / (-ln(MINIMUM_VALUE))
         }
     }
 
