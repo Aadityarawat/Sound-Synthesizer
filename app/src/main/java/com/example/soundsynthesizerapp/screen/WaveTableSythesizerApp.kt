@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -25,24 +26,29 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.soundsynthesizerapp.R
+import com.example.soundsynthesizerapp.Wavetable
+import com.example.soundsynthesizerapp.WavetableSynthesizerViewModel
 
 @Composable
 fun WaveTableSythesizerApp(
-    modifier: Modifier
+    modifier: Modifier,
+    synthesizerViewModel: WavetableSynthesizerViewModel
 ){
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        WavetabelSelectionPanel()
-        ControlsPanel()
+        WavetabelSelectionPanel(synthesizerViewModel)
+        ControlsPanel(synthesizerViewModel)
     }
 }
 
 
 @Composable
-fun WavetabelSelectionPanel(){
+fun WavetabelSelectionPanel(
+    synthesizerViewModel: WavetableSynthesizerViewModel
+){
     Row(modifier = Modifier
         .fillMaxWidth()
         .fillMaxHeight(0.5f),
@@ -56,22 +62,26 @@ fun WavetabelSelectionPanel(){
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(stringResource(R.string.wave_table))
-            WavetableSelectionButtons()
+            WavetableSelectionButtons(synthesizerViewModel)
         }
     }
 }
 
 @Composable
-fun WavetableSelectionButtons(){
+fun WavetableSelectionButtons(
+    synthesizerViewModel: WavetableSynthesizerViewModel
+){
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-        for(wave in arrayOf("Sine", "Triangle", "Square", "Saw")){
+        for(wave in Wavetable.entries){
             WavetableButton(
-            modifier = Modifier,
-            onClick = {},
-            label = wave
+                modifier = Modifier,
+                onClick = {
+                    synthesizerViewModel.setWavetable(wave)
+                },
+                label = stringResource(wave.toResourceString())
             )
         }
     }
@@ -93,6 +103,7 @@ fun WavetableButton(
 
 @Composable
 fun ControlsPanel(
+    synthesizerViewModel : WavetableSynthesizerViewModel
 ){
     Row(
         modifier = Modifier.fillMaxSize(),
@@ -105,8 +116,8 @@ fun ControlsPanel(
                 .fillMaxWidth(0.7f),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            PlayControl()
-            PitchControl()
+            PlayControl(synthesizerViewModel)
+            PitchControl(synthesizerViewModel)
         }
 
         Column(
@@ -115,37 +126,67 @@ fun ControlsPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
-            VolumeControl()
+            VolumeControl(synthesizerViewModel)
         }
     }
 }
 
 @Composable
-fun PlayControl(){
-    val frequency = rememberSaveable { mutableFloatStateOf(300F) }
-    Text("Frequency")
-    Slider(modifier = Modifier.padding(10.dp), value = frequency.floatValue, onValueChange = {
-        frequency.floatValue = it
-    }, valueRange = 40F..3000F)
-    Text(stringResource(R.string.frequency, frequency.floatValue))
+fun PlayControl(
+    synthesizerViewModel: WavetableSynthesizerViewModel
+){
+    val playButtonLabel = synthesizerViewModel.playButtonLabel.observeAsState()
+   Button(
+       modifier = Modifier,
+       onClick = {
+           synthesizerViewModel.playClick()
+       }
+   ) {
+       Text(stringResource(playButtonLabel.value!!))
+   }
 }
 
 @Composable
-fun PitchControl(){
-    Button(onClick = {}) {
-        Text("Play")
-    }
-}
+fun PitchControl(
+    synthesizerViewModel: WavetableSynthesizerViewModel
+){
+    val frequency = synthesizerViewModel.frequency.observeAsState()
 
-@Composable
-fun VolumeControl(){
-    val volume = rememberSaveable { mutableFloatStateOf(-10F) }
-    VolumeControlContent(
-        value = volume.value,
+    PitchControlContent(
+        pitchControlLabel = "Frequency",
+        value = synthesizerViewModel.sliderPositionFromFrequencyInHz(frequency.value!!),
         onValueChange = {
-            volume.value = it
+            synthesizerViewModel.setFrequencySliderPosition(it)
         },
-        valueRange = -60F..0F
+        valueRange = 0f..1f,
+        frequencyValueLabel = stringResource(R.string.frequency, frequency.value!!)
+    )
+}
+
+@Composable
+fun PitchControlContent(
+    pitchControlLabel: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    frequencyValueLabel: String
+){
+    Text(pitchControlLabel)
+    Slider(modifier = Modifier, value = value, onValueChange = onValueChange, valueRange = valueRange)
+    Text(frequencyValueLabel)
+}
+
+@Composable
+fun VolumeControl(
+    synthesizerViewModel: WavetableSynthesizerViewModel
+){
+    val volume = synthesizerViewModel.volume.observeAsState()
+    VolumeControlContent(
+        value = volume.value!!,
+        onValueChange = {
+            synthesizerViewModel.setVolume(it)
+        },
+        valueRange = synthesizerViewModel.volumeRange
     )
 }
 

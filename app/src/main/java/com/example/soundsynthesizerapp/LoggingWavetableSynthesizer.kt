@@ -8,25 +8,28 @@ class LoggingWavetableSynthesizer: WavetableSynthesizer {
 
     override suspend fun play() {
         Log.d(TAG, "play() called.")
+        isPlaying = true
     }
 
     override suspend fun stop() {
-        TODO("Not yet implemented")
+        Log.d(TAG, "stop() called.")
+        isPlaying = false
     }
 
-    override suspend fun isPlaying() {
-        TODO("Not yet implemented")
+    override suspend fun isPlaying() : Boolean {
+        Log.d(TAG, "isPlaying() called.")
+        return isPlaying
     }
 
     override suspend fun setFrequency(frequencyInHz: Float) {
-        TODO("Not yet implemented")
+        Log.d(TAG, "setFrequency() called with $frequencyInHz")
     }
 
-    override suspend fun stop(volumeInDb: Float) {
-        TODO("Not yet implemented")
+    override suspend fun setVolume(volumeInDb: Float) {
+        Log.d(TAG, "stop() called with $volumeInDb")
     }
 
     override suspend fun setWavetable(wavetable: Wavetable) {
-        TODO("Not yet implemented")
+        Log.d(TAG, "setWavetable() called with $wavetable")
     }
 }

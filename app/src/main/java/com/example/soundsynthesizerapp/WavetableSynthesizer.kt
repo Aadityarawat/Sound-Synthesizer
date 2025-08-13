@@ -32,8 +32,8 @@ enum class Wavetable{
 interface WavetableSynthesizer {
     suspend fun play()
     suspend fun stop()
-    suspend fun isPlaying()
+    suspend fun isPlaying() : Boolean
     suspend fun setFrequency(frequencyInHz: Float)
-    suspend fun stop(volumeInDb: Float)
+    suspend fun setVolume(volumeInDb: Float)
     suspend fun setWavetable(wavetable: Wavetable)
 }

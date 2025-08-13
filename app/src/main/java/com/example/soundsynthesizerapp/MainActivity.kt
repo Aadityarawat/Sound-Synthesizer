@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -16,10 +17,16 @@ import com.example.soundsynthesizerapp.screen.WaveTableSythesizerApp
 import com.example.soundsynthesizerapp.ui.theme.SoundSynthesizerAppTheme
 
 class MainActivity : ComponentActivity() {
+    private val synthesizerViewModel: WavetableSynthesizerViewModel by viewModels()
+    private val sythesizer = LoggingWavetableSynthesizer()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+
+        synthesizerViewModel.wavetableSynthesizer = sythesizer
+
         setContent {
             SoundSynthesizerAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -27,10 +34,19 @@ class MainActivity : ComponentActivity() {
                         name = "Android",
                         modifier = Modifier.padding(innerPadding)
                     )*/
-                    WaveTableSythesizerApp(modifier = Modifier.padding(innerPadding))
+                    WaveTableSythesizerApp(
+                        modifier = Modifier.padding(innerPadding),
+                        synthesizerViewModel
+                    )
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        synthesizerViewModel.applyParameters()
     }
 }
 
